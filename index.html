@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>YBA Skin Value Chart + Editor Mode</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #111;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+        #chart-container {
+            width: 80%;
+            margin: auto;
+        }
+        #editor {
+            display: none;
+            background: #222;
+            padding: 20px;
+            margin-top: 20px;
+            border-radius: 10px;
+        }
+        input, button {
+            padding: 10px;
+            margin: 5px;
+            border-radius: 5px;
+            border: none;
+        }
+        input {
+            width: 200px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>YBA Skin Value Visualizer</h1>
+    <p>Sortable chart with admin editor mode.</p>
+
+    <button onclick="toggleEditor()">Toggle Admin Mode</button>
+
+    <div id="chart-container">
+        <canvas id="valueChart"></canvas>
+    </div>
+
+    <!-- Editor Panel -->
+    <div id="editor">
+        <h2>Admin Editor</h2>
+        <p>Enter admin code:</p>
+        <input type="password" id="adminCodeInput" placeholder="Enter code">
+        <button onclick="unlockEditor()">Unlock</button>
+
+        <div id="editorContent" style="display:none;">
+            <h3>Add or Edit Skins</h3>
+            <input id="skinName" placeholder="Skin Name"><br>
+            <input id="skinValue" type="number" placeholder="Value"><br>
+            <input id="skinImage" placeholder="Image URL"><br>
+            <button onclick="addSkin()">Add / Update Skin</button>
+        </div>
+    </div>
+
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        const ADMIN_CODE = "1234"; // Change this
+
+        let skins = [
+            { name: "Ghost World", value: 80, img: "" },
+            { name: "Sakura Tusk", value: 65, img: "" },
+            { name: "Christmas SP", value: 150, img: "" }
+        ];
+
+        function sortSkins() {
+            skins.sort((a, b) => b.value - a.value);
+        }
+
+        function renderChart() {
+            sortSkins();
+            const ctx = document.getElementById("valueChart").getContext("2d");
+
+            if (window.valueChart) window.valueChart.destroy();
+
+            window.valueChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: skins.map(s => s.name),
+                    datasets: [{
+                        label: 'Skin Value',
+                        data: skins.map(s => s.value),
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { labels: { color: "white" } } },
+                    scales: {
+                        y: { beginAtZero: true, ticks: { color: "white" } },
+                        x: { ticks: { color: "white" } }
+                    }
+                }
+            });
+        }
+
+        function toggleEditor() {
+            const e = document.getElementById("editor");
+            e.style.display = e.style.display === "none" ? "block" : "none";
+        }
+
+        function unlockEditor() {
+            const code = document.getElementById("adminCodeInput").value;
+            if (code === ADMIN_CODE) {
+                document.getElementById("editorContent").style.display = "block";
+            } else {
+                alert("Wrong code!");
+            }
+        }
+
+        function addSkin() {
+            const name = document.getElementById("skinName").value;
+            const value = parseInt(document.getElementById("skinValue").value);
+            const img = document.getElementById("skinImage").value;
+
+            const exists = skins.find(s => s.name === name);
+            if (exists) {
+                exists.value = value;
+                exists.img = img;
+            } else {
+                skins.push({ name, value, img });
+            }
+
+            renderChart();
+        }
+
+        renderChart();
+    </script>
+
+</body>
+</html>
